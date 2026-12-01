@@ -35,6 +35,7 @@ cp "$HOME/.m2/repository/org/postgresql/postgresql/$PG_VER/postgresql-$PG_VER.ja
 cp "$HOME/.m2/repository/com/novell/ldap/jldap/4.3/jldap-4.3.jar" "$CTX/artifacts/jldap.jar"
 AUTH_VER=$(sed -n 's#.*<console.version>\([^<]*\)</console.version>.*#\1#p' "$HERE/pom.xml" | head -1)
 cp "$HOME/.m2/repository/com/pointbluetech/console/console-auth/$AUTH_VER/console-auth-$AUTH_VER.jar" "$CTX/artifacts/console-auth.jar"
+test -f "$HERE/web/dist/index.html" || { echo "no web/dist/index.html: run npm ci && npm run build in web/" >&2; exit 1; }
 cp -R "$HERE/web/dist" "$CTX/artifacts/dist"
 # the notices and the license go into the image, as the components' licenses ask of a redistribution
 cp "$HERE/THIRD-PARTY.md" "$HERE/LICENSE" "$CTX/artifacts/"

@@ -34,6 +34,9 @@ jobs:
           mkdir -p target web/dist
           gh release download "v${{ steps.v.outputs.ver }}" -p "dirxml-dev-web-${{ steps.v.outputs.ver }}.jar" -p "dirxml-dev-web-page-${{ steps.v.outputs.ver }}.zip" -D target
           unzip -q -o "target/dirxml-dev-web-page-${{ steps.v.outputs.ver }}.zip" -d web/dist
+          # the server serves web/dist/index.html; a zip made one folder up (dist/ inside) gives an image
+          # whose page says "The page is not built" (0.98.0 on GHCR until it was rebuilt)
+          test -f web/dist/index.html || { echo "::error::the page zip has no index.html at its top"; unzip -l "target/dirxml-dev-web-page-${{ steps.v.outputs.ver }}.zip" | head; exit 1; }
       - name: DirXMLDev (secrets helpers and the Terraform module from the tag)
         uses: actions/checkout@v4
         with:

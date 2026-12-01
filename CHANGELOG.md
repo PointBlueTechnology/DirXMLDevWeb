@@ -7,6 +7,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+- **Image build checks the page:** the image workflow and `hosted/docker/build.sh` stop when `web/dist/index.html` is missing. The 0.98.0 page zip had its files under an extra `dist/` folder, so the GHCR 0.98.0 (`latest`) image answered "The page is not built" after sign-in; the zip was replaced and the image rebuilt on 2026-12-01 (Harbor's 0.98.0 was never affected).
+
 ## [0.98.0] - 2026-11-25
 
 ### Changed

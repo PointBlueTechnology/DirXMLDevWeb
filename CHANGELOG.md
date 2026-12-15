@@ -7,6 +7,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.99.0] - 2026-12-15
+
 ### Changed
 - Needs DirXMLDev 0.81.0 (was 0.79.0). The `idm` CLI in the image picks up two core changes:
   `driver.migrate --direction vault` queues one `<sync>` per object into the driver's cache, so the engine

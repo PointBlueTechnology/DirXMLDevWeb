@@ -413,8 +413,9 @@ try:
         open(os.path.join(orph, f), "w").write(t)
     open(os.path.join(proj, ".project"), "w").write("<projectDescription><name>two-libraries</name></projectDescription>")
     s, r, _ = bob.call("POST", "/api/setup/project", {"project": "twolib", "path": proj})
-    check("#174: a project with an object two Libraries hold imports, and the page is told which it kept", s == 200
-          and any("kept the resource (in cn=Library,cn=DS,o=system" in n and "one Library" in n for n in r.get("notes", [])))
+    # since DirXMLDev 0.77.0 each Library has its own folder, so both are kept and nothing is left out
+    check("#174: a project with an object two Libraries hold imports, keeping both", s == 200
+          and not any("es-shared" in n for n in r.get("notes", [])))
     # #42: the audit log, deployers only
     import datetime
     def when(t):   # 3, 6 or 9 fraction digits: compare as times, not text (#161)

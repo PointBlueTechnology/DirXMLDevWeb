@@ -171,6 +171,19 @@ public class LocalSetupTest {
     }
 
     @Test
+    public void podmanStartsWithBothComposeFiles() throws Exception {
+        assertEquals("docker compose -f \"$HOME/idmweb/compose.yml\"", LocalSetup.compose(false, "\"$HOME/idmweb"));
+        assertEquals("podman compose -f \"$HOME/idmweb/compose.yml\" -f \"$HOME/idmweb/compose.podman.yml\"",
+            LocalSetup.compose(true, "\"$HOME/idmweb"));
+        Path dir = tmp.newFolder("idmweb").toPath();
+        String out = run(dir, "--podman");
+        assertTrue(Files.isRegularFile(dir.resolve("compose.podman.yml")));
+        assertTrue(Files.readString(dir.resolve(".env")).contains("COMPOSE_FILE=compose.yml:compose.podman.yml"));
+        assertTrue(out, out.contains("podman compose -f \"$HOME/idmweb/compose.yml\" -f \"$HOME/idmweb/compose.podman.yml\" up -d"));
+        assertTrue(out, out.contains("podman exec idmweb idm validate tree") && !out.contains("docker "));
+    }
+
+    @Test
     public void theTemplatesAreInTheJar() throws Exception {
         assertTrue(LocalSetup.template("compose.yml").contains("container_name: idmweb"));
         assertTrue(LocalSetup.template("compose.podman.yml").contains("keep-id"));

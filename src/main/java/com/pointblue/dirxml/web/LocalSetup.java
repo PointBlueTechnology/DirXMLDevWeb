@@ -204,8 +204,9 @@ public final class LocalSetup {
 
         out.println();
         out.println("DirXMLDevWeb is set up in the folder you mounted at " + dir + " (image " + image(o) + ", port " + o.port + ").");
-        out.println("Start it:");
-        out.println("  docker compose -f <that folder>/compose.yml up -d        e.g. docker compose -f \"$HOME/idmweb/compose.yml\" up -d");
+        String engine = o.podman ? "podman" : "docker";
+        out.println("Start it (if you mounted another folder than $HOME/idmweb, put its path in):");
+        out.println("  " + compose(o.podman, "\"$HOME/idmweb") + " up -d");
         out.println("Then open this link to sign in (it carries your token; keep it to yourself):");
         out.println("  http://localhost:" + o.port + "/auth/login#signin=" + token);
         out.println("  or sign in with the first token in idmweb.env");
@@ -214,15 +215,28 @@ public final class LocalSetup {
         } else {
             out.println("No tree yet: the page asks where it comes from (a vault, a Designer project or export, a repository, a remote).");
         }
-        out.println("The CLI:        docker exec idmweb idm validate tree     (also: sim, apps)");
+        out.println("The CLI:        " + engine + " exec idmweb idm validate tree     (also: sim, apps)");
         if (kitFiles > 0) {
             out.println("Agents:         agent/ holds the rules, skills and docs (start Claude Code there, or copy agent/.claude/skills to your own);");
             out.println("                MCP at http://localhost:" + o.port + "/mcp with a token from the page (your name at the top right > Agent tokens...);");
             out.println("                then, in Claude Code, /mcp__dirxmldev__setup installs the skills and looks around (docs/agents.md)");
         }
-        out.println("Engine jars:    optional (validate's compile check and the simulator): copy them into lib/, then docker restart idmweb");
+        out.println("Engine jars:    optional (validate's compile check and the simulator): copy them into lib/, then " + engine + " restart idmweb");
         out.println("Your vault password goes in " + dir.relativize(mine) + " (the page's Connections view writes it).");
-        out.println("Stop:           docker compose -f <that folder>/compose.yml down");
+        out.println("Stop:           " + compose(o.podman, "\"$HOME/idmweb") + " down");
+    }
+
+    /**
+     * The compose command for the folder ({@code dir} is how the shell names it, an opening quote
+     * included). Podman names both files: an explicit {@code -f} makes compose ignore
+     * {@code COMPOSE_FILE} in {@code .env}, so {@code -f compose.yml} alone would drop
+     * {@code compose.podman.yml} and its {@code userns_mode: keep-id}.
+     */
+    static String compose(boolean podman, String dir) {
+        String q = dir.startsWith("\"") ? "\"" : "";
+        return podman
+            ? "podman compose -f " + dir + "/compose.yml" + q + " -f " + dir + "/compose.podman.yml" + q
+            : "docker compose -f " + dir + "/compose.yml" + q;
     }
 
     // ---- the pieces ---------------------------------------------------------------------------

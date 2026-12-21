@@ -227,7 +227,17 @@ tell it you use Podman so the compose file does the same for the server (`compos
 mkdir -p ~/idmweb && podman run --rm --pull always --userns=keep-id -v "$HOME/idmweb:/idmweb" ghcr.io/pointbluetechnology/dirxml-dev-web:latest setup --podman
 ```
 
-Then start it with `podman compose -f "$HOME/idmweb/compose.yml" up -d` (or `podman-compose`).
+Then start it, naming both compose files (setup prints this command):
+
+```bash
+podman compose -f "$HOME/idmweb/compose.yml" -f "$HOME/idmweb/compose.podman.yml" up -d
+```
+
+Name both every time (`down` too), or run `podman compose up -d` from inside `~/idmweb`, where
+`.env` names them. With `-f compose.yml` alone, compose ignores `.env` and leaves
+`compose.podman.yml` out: the container then runs under a sub-uid, and the files it writes in
+the folder are not yours. `podman-compose` takes the same flags. Upgrading, run setup with
+`--podman` again.
 Rootless Podman copies the host's `/etc/hosts` into the container, but not every DNS setup: if a
 vault's name doesn't resolve there, see [container-dns.md](container-dns.md).
 This path has not been tried end to end yet; Docker has, on macOS and Linux.

@@ -58,6 +58,16 @@ public class CredentialSignInTest {
 
         Map<String, Object> cert = alice.certificate(req("url", "ldaps://127.0.0.1:1"));
         assertEquals(false, cert.get("ok"));
+
+        // a name that doesn't resolve says so, instead of "Can't reach ldaps://x:636: x"
+        Map<String, Object> unknown = alice.certificate(req("url", "ldaps://no-such-vault.invalid:636"));
+        assertEquals(false, unknown.get("ok"));
+        String said = (String) unknown.get("message");
+        assertTrue(said, said.startsWith("Can't reach ldaps://no-such-vault.invalid:636: the name no-such-vault.invalid doesn't resolve"));
+        assertTrue(said, said.contains("--add-host"));
+        String reach = CredentialService.reach("ldaps://no-such-vault.invalid:636");
+        assertTrue(reach, reach.contains("the name no-such-vault.invalid doesn't resolve"));
+        assertTrue(CredentialService.reach("ldaps://127.0.0.1:1").startsWith("Can't reach ldaps://127.0.0.1:1: "));
         try {
             alice.certificate(req("url", "ldap://127.0.0.1:389"));
             throw new AssertionError("an ldap:// address has no certificate");

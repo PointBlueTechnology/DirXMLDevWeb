@@ -324,7 +324,7 @@ public final class CredentialService {
             m.put("ok", true);
         } catch (Exception e) {
             m.put("ok", false);
-            m.put("message", "Can't reach " + url.trim() + ": " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()));
+            m.put("message", unreachable(url.trim(), e));
         }
         return m;
     }
@@ -445,8 +445,33 @@ public final class CredentialService {
             }
             return null;
         } catch (Exception ex) {
-            return "Can't reach " + url + ": " + (ex.getMessage() == null ? ex.getClass().getSimpleName() : ex.getMessage());
+            return unreachable(url, ex);
         }
+    }
+
+    /**
+     * Why an address can't be reached, in words. Java names an unknown host by the bare name, so "Can't reach
+     * ldaps://x:636: x" read as if the name had been put in twice; a name that doesn't resolve says so, and where
+     * to fix it when the server runs in a container (whose DNS is not the host's).
+     */
+    static String unreachable(String url, Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof java.net.UnknownHostException) {
+                String host = t.getMessage();
+                try {
+                    java.net.URI u = java.net.URI.create(url.contains("://") ? url : "ldaps://" + url);
+                    if (u.getHost() != null) {
+                        host = u.getHost();
+                    }
+                } catch (IllegalArgumentException ignored) {
+                    // the exception's own name will do
+                }
+                return "Can't reach " + url + ": the name " + host + " doesn't resolve from the server (no DNS answer)."
+                    + " In a container the container's DNS decides, not the host's: add the name with --add-host"
+                    + " (extra_hosts in compose) or point it at your DNS server with --dns.";
+            }
+        }
+        return "Can't reach " + url + ": " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
     }
 
     /** The person's environments whose sign-in needs them: rejected, certificate, unreachable, or expiring soon. */

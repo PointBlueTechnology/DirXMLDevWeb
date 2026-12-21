@@ -91,7 +91,9 @@ with `oidc.caFile=/etc/idmweb/idp-ca.crt` (`docker compose cp caddy:/data/caddy/
 ## 3. DNS and TLS
 
 `PUBLIC_HOST` must resolve to the host, and ports 80 and 443 must reach it from the internet for
-Let's Encrypt. Behind a firewall, give Caddy a certificate instead (`tls /certs/cert.pem
+Let's Encrypt. The server container must also resolve the names it connects to (the vaults, the git
+remote, the identity provider's issuer), which its own DNS may not know:
+[container-dns.md](container-dns.md). Behind a firewall, give Caddy a certificate instead (`tls /certs/cert.pem
 /certs/key.pem` in the site block) or `tls internal` for a lab, and mount the certificate.
 
 ## 4. Run

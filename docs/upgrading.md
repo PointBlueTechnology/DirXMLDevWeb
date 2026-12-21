@@ -54,6 +54,10 @@ changes. Name a version (`:0.59.0`) to take exactly that one; then no `--pull` i
 gave `--port`, `--user` or `--podman` the first time, give them again. Your browser session
 survives the upgrade, and the page comes back to the branch and view you were on.
 
+Because setup writes `compose.yml` again, lines you added to it yourself (`extra_hosts`, `dns`) are
+gone after an upgrade: add them again, or move them where setup doesn't write
+([container-dns.md](container-dns.md), step 3).
+
 Setup also refreshes the agent kit in the folder's `agent/`. If you use an agent, run its setup
 again (`/mcp__dirxmldev__setup` in Claude Code) so its skills are the new version's
 ([agents.md](agents.md)). Agent tokens survive the upgrade.

@@ -48,6 +48,13 @@ docker run --rm --pull always -u "$(id -u):$(id -g)" -v "$HOME/idmweb:/idmweb" g
 docker compose -f "$HOME/idmweb/compose.yml" up -d
 ```
 
+**Podman:** run setup with `podman run … --userns=keep-id … setup --podman`, then start it with
+both compose files ([quickstart.md](quickstart.md#podman)):
+
+```bash
+podman compose -f "$HOME/idmweb/compose.yml" -f "$HOME/idmweb/compose.podman.yml" up -d
+```
+
 `latest` takes the newest release, and `--pull always` makes Docker fetch it. Without that flag,
 `docker run` uses whatever `latest` it already holds, which is the release you're on, and nothing
 changes. Name a version (`:0.59.0`) to take exactly that one; then no `--pull` is needed. If you

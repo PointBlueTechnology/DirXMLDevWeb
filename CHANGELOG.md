@@ -18,6 +18,14 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   survive `setup` rewriting `compose.yml`. Linked from the quickstart (Vaults, Podman), hosted-install,
   upgrading and the README.
 
+### Fixed
+- **Podman keeps your uid:** `setup --podman` prints a start and stop command that names both
+  compose files (`-f compose.yml -f compose.podman.yml`), and `podman exec` / `podman restart` for
+  the rest. The command it printed, and the one in the quickstart, named only `compose.yml`; an
+  explicit `-f` makes compose ignore `COMPOSE_FILE` in `.env`, so `compose.podman.yml`
+  (`userns_mode: keep-id`) was left out and the container ran under a sub-uid. Quickstart and
+  upgrading.md give the two-file command.
+
 ## [0.99.0] - 2026-12-15
 
 ### Changed

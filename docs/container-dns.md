@@ -90,8 +90,8 @@ This is the most direct fix. It works whatever the container's DNS does.
         - "vault.example.com:10.1.2.3"
   ```
 
-  Then run `docker compose -f "$HOME/idmweb/compose.yml" up -d`. Compose recreates the container
-  with the new setting. **`setup` writes `compose.yml` again on every run, including an upgrade.**
+  Then run `docker compose -f "$HOME/idmweb/compose.yml" up -d` (Podman: the two-file command in
+  [quickstart.md](quickstart.md#podman)). Compose recreates the container with the new setting. **`setup` writes `compose.yml` again on every run, including an upgrade.**
   Add the lines again after each `setup`, or use one of the fixes in steps 3 and 4, which `setup`
   doesn't touch.
 - **`docker run` or `podman run`:** add `--add-host vault.example.com:10.1.2.3` and recreate the

@@ -7,6 +7,13 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- **A vault name that doesn't resolve says so.** Adding or checking a vault whose host name the server can't
+  look up showed `Can't reach ldaps://x:636: x`, which read as if the name had been put in twice (Java names an
+  unknown host by the bare name). It now says the name doesn't resolve from the server and, for a container,
+  to add it with `--add-host` / `extra_hosts` or set `--dns`. `docs/quickstart.md` (Vaults) says how to check
+  and fix it.
+
 ## [0.99.0] - 2026-12-15
 
 ### Changed

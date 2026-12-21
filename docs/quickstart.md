@@ -183,6 +183,15 @@ the original as `environments.properties.before-split`.
 `docker exec idmweb idm …` reads the same two files, the environments and your own, so a vault
 command there (`docker exec idmweb idm vault.status --env lab`) binds as you do on the page.
 
+**"Can't reach … the name … doesn't resolve":** the container can't look up the vault's name, even if
+the host can. A container uses its own DNS, which doesn't see the host's `/etc/hosts`, a VPN's
+resolver or a local one such as `127.0.0.53`. Check from inside it with
+`docker exec idmweb getent hosts <vault name>`. Then either add the name to the container
+(`extra_hosts: ["<vault name>:<its IP>"]` in `compose.yml`, or `--add-host <vault name>:<its IP>` on
+`docker run` / `podman run`) or point it at the DNS server that knows it (`dns:` in `compose.yml`, or
+`--dns`). Keep the name in the address rather than the IP: the vault's certificate is issued to the
+name.
+
 ## Day to day
 
 - Your session never times out, and a restart (an upgrade, a reboot) brings you back to the branch

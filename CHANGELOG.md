@@ -8,6 +8,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Changed
+- Needs DirXMLDev 0.82.0 (was 0.81.0): its sign-in check says when a vault's name doesn't resolve,
+  as the page now does.
 - **A vault name that doesn't resolve says so.** Adding or checking a vault whose host name the server can't
   look up showed `Can't reach ldaps://x:636: x`, which read as if the name had been put in twice (Java names an
   unknown host by the bare name). It now says the name doesn't resolve from the server and, for a container,

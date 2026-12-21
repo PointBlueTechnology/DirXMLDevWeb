@@ -7,6 +7,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.100.0] - 2026-12-21
+
 ### Changed
 - Needs DirXMLDev 0.82.0 (was 0.81.0): its sign-in check says when a vault's name doesn't resolve,
   as the page now does.

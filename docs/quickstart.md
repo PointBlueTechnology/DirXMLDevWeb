@@ -214,9 +214,87 @@ the name.
 
   Then `docker compose -f "$HOME/idmweb/compose.yml" up -d` again. The same setting reaches
   `docker exec idmweb idm …`.
+- **From your laptop:** the page answers only on this machine. To reach it from another one, see
+  [From another machine](#from-another-machine).
 - **Moving to a server for a team:** [hosted-install.md](hosted-install.md) is the same image
   behind a proxy with TLS and your identity provider. Push the folder's `repo.git` to GitHub or
   GitLab and point the server's project at it.
+
+## From another machine
+
+The local install answers only on the machine it runs on: `compose.yml` publishes the port on
+`127.0.0.1`, and the server accepts only requests addressed to the name in `public.url`
+(`http://localhost:8080`). Sign-in is a single token, so don't publish the port on the network
+over plain HTTP. To use the page from your laptop, put a reverse proxy with TLS in front of it
+on that machine, and keep the container on `127.0.0.1`.
+
+1. **The proxy**, with your certificate. nginx (RHEL's AppStream, Debian, Ubuntu), in
+   `/etc/nginx/conf.d/idmweb.conf`:
+
+   ```nginx
+   server {
+       listen 443 ssl;
+       server_name idm-dev.example.com;
+       ssl_certificate     /etc/pki/tls/certs/idmweb.crt;    # the server certificate, then the intermediates
+       ssl_certificate_key /etc/pki/tls/private/idmweb.key;
+       client_max_body_size 512m;                            # Designer project and export uploads, up to 512 MB
+
+       location / {
+           proxy_pass http://127.0.0.1:8080;
+           proxy_set_header Host $http_host;                 # the server checks it against public.url
+           proxy_set_header X-Forwarded-Proto https;
+           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+           proxy_buffering off;                              # the live trace and deploy progress are streamed
+           proxy_read_timeout 1h;
+       }
+   }
+   ```
+
+   Or Caddy, in its `Caddyfile`:
+
+   ```
+   idm-dev.example.com {
+       tls /etc/caddy/idmweb.crt /etc/caddy/idmweb.key
+       request_body {
+           max_size 512MB
+       }
+       reverse_proxy 127.0.0.1:8080 {
+           flush_interval -1
+       }
+   }
+   ```
+
+   On RHEL, let the proxy reach the local port and open 443:
+
+   ```bash
+   sudo setsebool -P httpd_can_network_connect 1
+   sudo firewall-cmd --permanent --add-service=https && sudo firewall-cmd --reload
+   ```
+
+2. **The server's public name**, in `config/hosted.properties` in the folder:
+
+   ```
+   public.url=https://idm-dev.example.com
+   ```
+
+   With the proxy on a port other than 443, name it: `https://idm-dev.example.com:8443`. Then
+   `docker restart idmweb`. `setup` keeps this line at an upgrade (it changes `public.url` only
+   while it names localhost).
+
+3. **Sign in** from the other machine at `https://idm-dev.example.com/auth/login#signin=…`,
+   with the first token in `idmweb.env`. The link `setup` prints still names localhost: put your
+   name in its place.
+
+After the change:
+- The server answers only as that name: `http://localhost:8080` on the machine itself is refused
+  ("this server answers only as …"). `docker exec idmweb idm …` is not affected.
+- An agent's MCP address is `https://idm-dev.example.com/mcp`. The `agent/` folder `setup` writes
+  still names localhost.
+- The session cookie is sent only over HTTPS.
+- It is still the install for one person: whoever has the token has every right. For several
+  people, use the team install ([hosted-install.md](hosted-install.md)): the same image behind
+  Caddy with your certificate, signing people in through your identity provider, with editor and
+  deployer roles.
 
 ## Podman
 

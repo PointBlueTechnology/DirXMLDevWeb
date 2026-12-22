@@ -7,6 +7,12 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- **docs/quickstart.md, "From another machine":** reaching the local install from a laptop through a
+  reverse proxy with your certificate (nginx or Caddy, the SELinux and firewall settings on RHEL), with
+  `public.url` set to the proxy's name; what changes after that (localhost refused, the MCP address, the
+  `Secure` cookie), and when the team install fits better.
+
 ## [0.100.0] - 2026-12-21
 
 ### Changed

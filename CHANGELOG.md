@@ -7,7 +7,13 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+- **Servers: the address offered for another server was garbage** when its IP had a byte above 127
+  (192.168.x.x, 172.16–31.x.x): 192.168.231.201 showed as 191.189.239.191. DirXMLDev 0.83.0 reads the
+  server object's `networkAddress` as bytes.
+
 ### Changed
+- Needs DirXMLDev 0.83.0 (was 0.82.0).
 - **docs/quickstart.md, "From another machine":** reaching the local install from a laptop through a
   reverse proxy with your certificate (nginx or Caddy, the SELinux and firewall settings on RHEL), with
   `public.url` set to the proxy's name; what changes after that (localhost refused, the MCP address, the

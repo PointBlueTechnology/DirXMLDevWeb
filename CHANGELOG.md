@@ -7,6 +7,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.101.0] - 2026-12-30
+
 ### Fixed
 - **Servers: the address offered for another server was garbage** when its IP had a byte above 127
   (192.168.x.x, 172.16–31.x.x): 192.168.231.201 showed as 191.189.239.191. DirXMLDev 0.83.0 reads the
